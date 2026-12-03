@@ -5578,7 +5578,8 @@ function useTourWeek() {
 
 // prepared: the board already shows the tour's week (first visit, from the welcome)
 // link: Memoir for Windows' own short tour, for the first browser linked with it (its device), on your own week
-async function startTour({ prepared = false, handoff = null, link = null } = {}) {
+// full: every step; otherwise the simplified tour, 4 steps (the welcome's, and Simplified in Settings)
+async function startTour({ prepared = false, handoff = null, link = null, full = false } = {}) {
   if (touring) return;
   touring = true;
   closeSettings();
@@ -5783,7 +5784,24 @@ async function startTour({ prepared = false, handoff = null, link = null } = {})
     ] },
     { kicker: 'All set', title: 'That’s the tour', text: 'Your own week fills in as you browse. The clock in your toolbar shows today at a glance.', before: async () => { await noSettings(); await toWeek(); }, settle: 300 },
   ];
-  await runTour(link ? await linkSteps() : steps, {
+  // the simplified tour: the week, its days, where the time went, and the gear
+  const simpleSteps = [
+    { title: 'Your week', text: 'This is a <b>sample week</b>, so nothing is saved. Step through your weeks with <b>‹ ›</b>. Your daily average is compared with last week’s, and the highlights tell the week in words. <b>Bold words are buttons.</b>', target: () => [q('.week-nav'), q('.week-range-wrap'), q('.summary')], follow: chartOpen, before: toWeek, settle: 0, radius: 14,
+      arrows: dir => { const b = q(dir < 0 ? '#prev-week' : '#next-week'); if (b && !b.disabled) b.click(); },
+      tasks: [
+      { text: 'Click <b>‹</b> to see the week before', watch: onClick('#prev-week') },
+    ] },
+    { title: 'Daily activity', text: 'Each day, stacked by category. Click a day to see its hours, and an hour to see its sites. <b>Back</b> returns to the week.', target: chart, before: async () => { tidy(); await toWeek(); await thisWeek(); }, settle: 300, tasks: [
+      { text: 'Click a day to open it', watch: onClick('#chart-card', () => state.view.type === 'day') },
+    ] },
+    { title: 'Where the time went', text: 'By category, and every site you visited. Click a site’s category to move it (or never track it), or its row to see each page’s time.', target: () => [q('.donut-card'), q('.sites-card')], before: async () => { tidy(); await toWeek(); }, settle: 300, tasks: [
+      { text: 'Click a site’s row to see each page’s time', watch: onClick('.sites-card .site.has-pages', () => pages.isOpen) },
+    ] },
+    { title: 'The gear', text: 'Click it for <b>Settings</b>. Pull it down and let go to close this tab. Leave the mouse by the gear for a moment and it shows you how. The full tour is in Settings, under <b>Tutorial</b>.', target: () => [q('#settings-btn'), q('.pull-label'), q('.pull-track')], live: true, rest: () => [q('#settings'), q('.pull-track')], before: noSettings, settle: 0, radius: 22, pad: 6, tasks: [
+      { text: 'Pull the gear down and let go', watch: onPulled },
+    ] },
+  ];
+  await runTour(link ? await linkSteps() : full ? steps : simpleSteps, {
     handoff,
     // popovers and menus a try opened stay in sight
     avoid: () => [...document.querySelectorAll('.pop:not([hidden]), .menu:not([hidden])')].filter(el => el.dataset.state !== 'closing'),
