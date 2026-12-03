@@ -21,7 +21,8 @@ sample week, so nothing of yours is touched: your week, its days, where the time
 went, and the gear. Whatever is lit up can be clicked: each step suggests
 something to try, and its dot turns green once you have. The tour ends on the
 gear: a click opens Settings, and a pull down closes the tab. You can skip it,
-or replay it any time from Settings. After that, click the clock for today, then **Weekly Report** for
+or replay it any time from Settings, simplified as above or in full (every part
+of Memoir, Settings too). After that, click the clock for today, then **Weekly Report** for
 the week.
 
 **Replacing an older version (Browser Screen Time 3.x)?** Remove the old one
@@ -122,7 +123,7 @@ Open the gear in the top-right corner of the report.
   far, and how much of that is page titles. If a shorter option would delete
   older days, it asks twice before anything is removed.
 - **Sample week** and **Tutorial:** look around with made-up data, or replay
-  the tour.
+  the tour: **Simplified** (4 steps) or **Full**.
 - **How Memoir works:** opens a page that explains, in plain words, what counts as
   time, when the clock stops, what counts as Private, what’s kept, and how the daily limit
   works.
